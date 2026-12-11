@@ -1,0 +1,27 @@
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Dependencies & logs
+node_modules/
+npm-debug.log*
+*.log
+
+# Environment & credentials
+.env
+.env.*
+*.pem
+*.key
+serviceAccountKey*.json
+
+# Firebase / future build artifacts
+.firebase/
+dist/
+build/

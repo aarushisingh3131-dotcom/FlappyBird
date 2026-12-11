@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PIXEL FLAP — Retro Arcade</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="arcade-header">
+      <div class="brand">
+        <span class="brand-badge">ARCADE</span>
+        <h1>PIXEL FLAP</h1>
+      </div>
+      <div class="header-controls">
+        <button id="playerTagBtn" class="pixel-btn pixel-btn-small" type="button" title="Change Nickname">
+          PLAYER: <span id="headerNickname">---</span>
+        </button>
+        <button id="muteBtn" class="pixel-btn pixel-btn-small" type="button" aria-pressed="false" title="Toggle Sound (M)">
+          SFX: ON
+        </button>
+      </div>
+    </header>
+
+    <main class="arcade-layout">
+      <!-- Game Cabinet Stage -->
+      <section class="cabinet-stage" aria-label="Game Screen">
+        <div class="canvas-frame">
+          <canvas id="gameCanvas" width="400" height="600"></canvas>
+
+          <!-- Top-right difficulty indicator during play -->
+          <div id="hudOverlay" class="hud-overlay hidden" aria-hidden="true">
+            <span id="hudLevel" class="hud-pill">LVL 1</span>
+            <span id="hudBest" class="hud-pill">BEST 0</span>
+          </div>
+
+          <!-- Nickname Entry Overlay -->
+          <div id="nicknameScreen" class="overlay-screen hidden" role="dialog" aria-labelledby="nicknameTitle">
+            <div class="overlay-card">
+              <p class="eyebrow">INSERT COIN // PLAYER ID</p>
+              <h2 id="nicknameTitle">ENTER NICKNAME</h2>
+              <p class="subtitle">Saved locally for your personal best &amp; local leaderboard.</p>
+              <form id="nicknameForm" class="nickname-form" novalidate>
+                <input
+                  id="nicknameInput"
+                  type="text"
+                  maxlength="12"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="ACE"
+                  aria-label="Player Nickname"
+                  required
+                />
+                <p id="nicknameError" class="form-error" aria-live="polite"></p>
+                <button type="submit" class="pixel-btn pixel-btn-primary">
+                  SAVE &amp; CONTINUE
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Start Screen Overlay -->
+          <div id="startScreen" class="overlay-screen hidden" role="dialog" aria-labelledby="startTitle">
+            <div class="overlay-card">
+              <p class="eyebrow">READY PLAYER <span id="startNickname">ACE</span></p>
+              <h2 id="startTitle" class="title-glow">PIXEL FLAP</h2>
+              <div class="stats-row">
+                <div class="stat-box">
+                  <span class="stat-label">PERSONAL BEST</span>
+                  <span id="startBest" class="stat-value">0</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-label">MEDALS</span>
+                  <span class="stat-value medal-mini">10 / 25 / 50 / 80</span>
+                </div>
+              </div>
+              <p class="controls-hint">
+                PRESS <kbd>SPACE</kbd>, <kbd>↑</kbd> OR <strong>CLICK / TAP</strong> TO FLAP
+              </p>
+              <div class="button-stack">
+                <button id="startPlayBtn" class="pixel-btn pixel-btn-primary" type="button">
+                  START GAME
+                </button>
+                <button id="changeNameBtn" class="pixel-btn pixel-btn-secondary" type="button">
+                  CHANGE NICKNAME
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Game Over Overlay -->
+          <div id="gameOverScreen" class="overlay-screen hidden" role="dialog" aria-labelledby="gameOverTitle">
+            <div class="overlay-card">
+              <p class="eyebrow danger-text">CRASHED!</p>
+              <h2 id="gameOverTitle">GAME OVER</h2>
+
+              <div class="gameover-summary">
+                <div class="medal-slot">
+                  <div id="medalBadge" class="medal-badge medal-none" aria-label="Medal earned">
+                    <span id="medalIcon">★</span>
+                  </div>
+                  <span id="medalLabel" class="medal-label">NO MEDAL</span>
+                </div>
+
+                <div class="score-breakdown">
+                  <div class="score-line">
+                    <span>SCORE</span>
+                    <strong id="finalScore">0</strong>
+                  </div>
+                  <div class="score-line">
+                    <span>BEST</span>
+                    <strong id="finalBest">0</strong>
+                  </div>
+                  <div id="newBestBadge" class="new-best-badge hidden">NEW PERSONAL BEST!</div>
+                </div>
+              </div>
+
+              <div class="next-milestone" id="nextMilestoneText"></div>
+
+              <div class="button-stack">
+                <button id="restartBtn" class="pixel-btn pixel-btn-primary" type="button">
+                  PLAY AGAIN
+                </button>
+                <button id="gameOverNameBtn" class="pixel-btn pixel-btn-secondary" type="button">
+                  CHANGE NICKNAME
+                </button>
+              </div>
+              <p class="controls-hint small-hint">Press <kbd>SPACE</kbd> or <kbd>ENTER</kbd> to retry</p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="cabinet-footer">
+          <span>CONTROLS: <kbd>SPACE</kbd> / <kbd>↑</kbd> / <kbd>W</kbd> / CLICK / TAP</span>
+          <span>MUTE: <kbd>M</kbd></span>
+        </footer>
+      </section>
+
+      <!-- Local Leaderboard Panel -->
+      <aside class="leaderboard-panel" aria-label="Local Leaderboard">
+        <div class="panel-header">
+          <div>
+            <h2>LEADERBOARD</h2>
+            <p class="panel-subtitle">Stored locally in this browser</p>
+          </div>
+          <span class="local-badge" title="Local browser storage only">LOCAL</span>
+        </div>
+
+        <div class="personal-banner">
+          <span>YOUR BEST</span>
+          <strong id="panelPersonalBest">0</strong>
+        </div>
+
+        <ol id="leaderboardList" class="leaderboard-list">
+          <!-- Populated by game.js -->
+        </ol>
+
+        <div class="milestones-legend">
+          <h3>MEDAL MILESTONES</h3>
+          <ul>
+            <li><span class="dot bronze"></span> Bronze: 10+</li>
+            <li><span class="dot silver"></span> Silver: 25+</li>
+            <li><span class="dot gold"></span> Gold: 50+</li>
+            <li><span class="dot platinum"></span> Platinum: 80+</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
